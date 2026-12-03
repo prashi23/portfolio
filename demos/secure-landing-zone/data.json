@@ -3,7 +3,7 @@
  "project": "secure-landing-zone",
  "tagline": "AWS landing zone for Kubernetes: keyless CI, signed images, cost-anomaly bot.",
  "data_source": "sample",
- "commit": "2149991",
+ "commit": "9e00fcf",
  "environments": [
   {
    "name": "dev",
@@ -651,43 +651,43 @@
   {
    "title": "Plan role: pull requests only",
    "detail": "The plan role (ReadOnlyAccess plus the state bucket) only trusts OIDC tokens from pull requests.",
-   "source": "modules/github-oidc/main.tf:21",
+   "source": "modules/github-oidc/main.tf:22",
    "evidence": "plan  = [\"repo:${var.github_repo}:pull_request\"]"
   },
   {
    "title": "Apply role: GitHub environments only",
    "detail": "The apply role trusts only jobs running in the dev, staging or prod GitHub environment.",
-   "source": "modules/github-oidc/main.tf:22",
+   "source": "modules/github-oidc/main.tf:23",
    "evidence": "apply = [for env in var.environments : \"repo:${var.github_repo}:environment:${env}\"]"
   },
   {
    "title": "State bucket refuses plain HTTP",
    "detail": "Bucket policy denies every S3 action when aws:SecureTransport is false.",
-   "source": "bootstrap/main.tf:60",
+   "source": "bootstrap/main.tf:75",
    "evidence": "Condition = { Bool = { \"aws:SecureTransport\" = \"false\" } }"
   },
   {
    "title": "State encrypted with KMS",
    "detail": "Server-side encryption defaults to aws:kms with a bucket key.",
-   "source": "bootstrap/main.tf:37",
+   "source": "bootstrap/main.tf:40",
    "evidence": "apply_server_side_encryption_by_default { sse_algorithm = \"aws:kms\" }"
   },
   {
    "title": "State versioned",
    "detail": "Every state write keeps the previous version, so a bad apply can be rolled back.",
-   "source": "bootstrap/main.tf:31",
+   "source": "bootstrap/main.tf:34",
    "evidence": "versioning_configuration { status = \"Enabled\" }"
   },
   {
    "title": "tflint on every pull request",
    "detail": "Lints all modules in the static job.",
-   "source": ".github/workflows/terraform.yaml:55",
+   "source": ".github/workflows/terraform.yaml:56",
    "evidence": "run: tflint --recursive --chdir modules"
   },
   {
    "title": "checkov blocks the build",
    "detail": "IaC scan of Terraform, Kubernetes, GitHub Actions and Dockerfile; soft_fail is off.",
-   "source": ".github/workflows/terraform.yaml:61",
+   "source": ".github/workflows/terraform.yaml:62",
    "evidence": "soft_fail: false"
   }
  ]

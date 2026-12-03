@@ -3,7 +3,7 @@
  "project": "secure-landing-zone",
  "tagline": "AWS landing zone for Kubernetes: keyless CI, signed images, cost-anomaly bot.",
  "data_source": "sample",
- "commit": "9e00fcf",
+ "commit": "3d6ef2b",
  "environments": [
   {
    "name": "dev",
@@ -583,21 +583,21 @@
    {
     "stage": "build",
     "name": "Build (and push on main)",
-    "uses": "docker/build-push-action@v6",
+    "uses": "docker/build-push-action@v6.19.2 \u00b7 pinned",
     "run": "",
     "runs_on": "pull requests and main"
    },
    {
     "stage": "scan",
     "name": "Scan image for vulnerabilities",
-    "uses": "aquasecurity/trivy-action@0.28.0",
+    "uses": "aquasecurity/trivy-action@v0.36.0 \u00b7 pinned",
     "run": "",
     "runs_on": "pull requests and main"
    },
    {
     "stage": "sbom",
     "name": "SBOM",
-    "uses": "anchore/sbom-action@v0",
+    "uses": "anchore/sbom-action@v0.24.4 \u00b7 pinned",
     "run": "",
     "runs_on": "main only"
    },

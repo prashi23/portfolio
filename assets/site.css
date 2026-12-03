@@ -225,6 +225,13 @@ a:hover { text-decoration-thickness: 2px; }
   letter-spacing: -0.01em;
 }
 
+.project__why {
+  margin-top: var(--s1);
+  padding-left: 12px;
+  border-left: 3px solid var(--accent);
+  max-width: 62ch;
+}
+
 .project__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);

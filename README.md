@@ -1,6 +1,6 @@
 # portfolio
 
-A one-page site for three projects: [paved-road-ai](https://github.com/your-github-username/paved-road-ai), [market-pulse](https://github.com/your-github-username/market-pulse) and [secure-landing-zone](https://github.com/your-github-username/secure-landing-zone). Plain HTML, CSS and a little JS. No build step, no dependencies, no trackers.
+A one-page site for three projects: [paved-road-ai](https://github.com/prashi23/paved-road-ai), [market-pulse](https://github.com/prashi23/market-pulse) and [secure-landing-zone](https://github.com/prashi23/secure-landing-zone). Plain HTML, CSS and a little JS. No build step, no dependencies, no trackers.
 
 ## Preview locally
 
@@ -14,11 +14,11 @@ python3 -m http.server 8000
 Edit the config block at the top of [`assets/site.js`](assets/site.js):
 
 ```js
-const GITHUB_USER = "your-github-username"; // builds every repo link on the page
+const GITHUB_USER = "prashi23"; // builds every repo link on the page
 const LINKS = { linkedin: "", email: "" };   // empty links are hidden
 ```
 
-The `href`s in `index.html` are only fallbacks for visitors without JavaScript. Replace `your-github-username` there too (and in the links above) if you want those to work.
+The `href`s in `index.html` are fallbacks for visitors without JavaScript; if you fork this, replace `prashi23` there too.
 
 ## Live demos
 

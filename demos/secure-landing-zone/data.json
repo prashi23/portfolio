@@ -3,7 +3,7 @@
  "project": "secure-landing-zone",
  "tagline": "AWS landing zone for Kubernetes: keyless CI, signed images, cost-anomaly bot.",
  "data_source": "sample",
- "commit": "108e4b5",
+ "commit": "2149991",
  "environments": [
   {
    "name": "dev",
@@ -631,9 +631,9 @@
    "action": "Deny",
    "failure_policy": "Fail",
    "namespace_label": "supply-chain: enforced",
-   "images": "ghcr.io/GITHUB_OWNER/*",
+   "images": "ghcr.io/prashi23/*",
    "issuer": "https://token.actions.githubusercontent.com",
-   "subject": "https://github.com/GITHUB_OWNER/secure-landing-zone/.github/workflows/image.yaml@refs/heads/main",
+   "subject": "https://github.com/prashi23/secure-landing-zone/.github/workflows/image.yaml@refs/heads/main",
    "rekor": "https://rekor.sigstore.dev",
    "attestation_type": "https://slsa.dev/provenance/v1",
    "build_type": "https://actions.github.io/buildtypes/workflow/v1",

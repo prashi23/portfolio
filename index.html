@@ -18,7 +18,7 @@
       <a class="site-header__home" href="#top">pd</a>
       <nav aria-label="Contact">
         <ul class="contact" id="contact-links">
-          <li><a data-link="github" href="https://github.com/your-github-username">GitHub</a></li>
+          <li><a data-link="github" href="https://github.com/prashi23">GitHub</a></li>
           <li><a data-link="linkedin" href="#">LinkedIn</a></li>
           <li><a data-link="email" href="#">Email</a></li>
         </ul>
@@ -84,8 +84,8 @@
 
           <ul class="links">
             <li><a class="link-primary" href="demos/paved-road-ai/">Open live demo</a></li>
-            <li><a data-repo="paved-road-ai" href="https://github.com/your-github-username/paved-road-ai">Repository</a></li>
-            <li><a data-repo="paved-road-ai" data-path="/blob/main/docs/architecture.md#key-decisions" href="https://github.com/your-github-username/paved-road-ai/blob/main/docs/architecture.md#key-decisions">Design decisions</a></li>
+            <li><a data-repo="paved-road-ai" href="https://github.com/prashi23/paved-road-ai">Repository</a></li>
+            <li><a data-repo="paved-road-ai" data-path="/blob/main/docs/architecture.md#key-decisions" href="https://github.com/prashi23/paved-road-ai/blob/main/docs/architecture.md#key-decisions">Design decisions</a></li>
           </ul>
         </div>
 
@@ -126,8 +126,8 @@
 
           <ul class="links">
             <li><a class="link-primary" href="demos/market-pulse/">Open live demo</a></li>
-            <li><a data-repo="market-pulse" href="https://github.com/your-github-username/market-pulse">Repository</a></li>
-            <li><a data-repo="market-pulse" data-path="#why-its-built-this-way" href="https://github.com/your-github-username/market-pulse#why-its-built-this-way">Why it's built this way</a></li>
+            <li><a data-repo="market-pulse" href="https://github.com/prashi23/market-pulse">Repository</a></li>
+            <li><a data-repo="market-pulse" data-path="#why-its-built-this-way" href="https://github.com/prashi23/market-pulse#why-its-built-this-way">Why it's built this way</a></li>
           </ul>
         </div>
 
@@ -168,8 +168,8 @@
 
           <ul class="links">
             <li><a class="link-primary" href="demos/secure-landing-zone/">Open live demo</a></li>
-            <li><a data-repo="secure-landing-zone" href="https://github.com/your-github-username/secure-landing-zone">Repository</a></li>
-            <li><a data-repo="secure-landing-zone" data-path="#design-notes" href="https://github.com/your-github-username/secure-landing-zone#design-notes">Design notes</a></li>
+            <li><a data-repo="secure-landing-zone" href="https://github.com/prashi23/secure-landing-zone">Repository</a></li>
+            <li><a data-repo="secure-landing-zone" data-path="#design-notes" href="https://github.com/prashi23/secure-landing-zone#design-notes">Design notes</a></li>
           </ul>
         </div>
 
@@ -251,28 +251,28 @@
 
               <div class="tabs__panel" role="tabpanel" id="panel-cosign" aria-labelledby="tab-cosign" tabindex="0" hidden>
                 <p class="panel__caption">Example output: checking that an image was signed by the repo's image workflow on <code>main</code>.</p>
-<pre class="out"><code><span class="o-dim">$</span> cosign verify ghcr.io/<span data-gh-user>your-github-username</span>/sample-app@sha256:4f1c…9b2e \
+<pre class="out"><code><span class="o-dim">$</span> cosign verify ghcr.io/<span data-gh-user>prashi23</span>/sample-app@sha256:4f1c…9b2e \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-    --certificate-identity https://github.com/<span data-gh-user>your-github-username</span>/secure-landing-zone/.github/workflows/image.yaml@refs/heads/main
+    --certificate-identity https://github.com/<span data-gh-user>prashi23</span>/secure-landing-zone/.github/workflows/image.yaml@refs/heads/main
 
-Verification for ghcr.io/<span data-gh-user>your-github-username</span>/sample-app@sha256:4f1c…9b2e --
+Verification for ghcr.io/<span data-gh-user>prashi23</span>/sample-app@sha256:4f1c…9b2e --
 The following checks were performed on each of these signatures:
   <span class="o-ok">- The cosign claims were validated</span>
   <span class="o-ok">- Existence of the claims in the transparency log was verified offline</span>
   <span class="o-ok">- The code-signing certificate was verified using trusted certificate authority certificates</span>
 
-[{"critical":{"identity":{"docker-reference":"ghcr.io/<span data-gh-user>your-github-username</span>/sample-app"},
+[{"critical":{"identity":{"docker-reference":"ghcr.io/<span data-gh-user>prashi23</span>/sample-app"},
   "image":{"docker-manifest-digest":"sha256:4f1c…9b2e"},"type":"cosign container image signature"},
   "optional":{"Issuer":"https://token.actions.githubusercontent.com",
-  "Subject":"https://github.com/<span data-gh-user>your-github-username</span>/secure-landing-zone/.github/workflows/image.yaml@refs/heads/main"}}]</code></pre>
+  "Subject":"https://github.com/<span data-gh-user>prashi23</span>/secure-landing-zone/.github/workflows/image.yaml@refs/heads/main"}}]</code></pre>
               </div>
 
               <div class="tabs__panel" role="tabpanel" id="panel-kyverno" aria-labelledby="tab-kyverno" tabindex="0" hidden>
                 <p class="panel__caption">Example output: Kyverno rejecting a laptop-built image in a namespace labelled <code>supply-chain: enforced</code>.</p>
-<pre class="out"><code><span class="o-dim">$</span> kubectl run demo -n apps --image=ghcr.io/<span data-gh-user>your-github-username</span>/sample-app:laptop-build
+<pre class="out"><code><span class="o-dim">$</span> kubectl run demo -n apps --image=ghcr.io/<span data-gh-user>prashi23</span>/sample-app:laptop-build
 <span class="o-bad">Error from server: admission webhook denied the request:</span>
 ImageValidatingPolicy verify-signed-images rejected Pod apps/demo
-  image: ghcr.io/<span data-gh-user>your-github-username</span>/sample-app:laptop-build
+  image: ghcr.io/<span data-gh-user>prashi23</span>/sample-app:laptop-build
   <span class="o-bad">Image is not signed by this repo's image workflow on main.</span></code></pre>
               </div>
 
@@ -315,7 +315,7 @@ ImageValidatingPolicy verify-signed-images rejected Pod apps/demo
   <footer class="site-footer">
     <div class="wrap site-footer__inner">
       <p>Built with plain HTML and CSS. No build step, no trackers.</p>
-      <p><a data-repo="portfolio" href="https://github.com/your-github-username/portfolio">Source</a></p>
+      <p><a data-repo="portfolio" href="https://github.com/prashi23/portfolio">Source</a></p>
     </div>
   </footer>
 

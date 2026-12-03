@@ -1,0 +1,692 @@
+{
+ "schema_version": 1,
+ "project": "secure-landing-zone",
+ "tagline": "AWS landing zone for Kubernetes: keyless CI, signed images, cost-anomaly bot.",
+ "data_source": "sample",
+ "commit": "2841905",
+ "environments": [
+  {
+   "name": "dev",
+   "summary": "Cheapest settings: one NAT gateway, small budget. Applied automatically on merge to main.",
+   "vpc_cidr": "10.40.0.0/16",
+   "nat": "single",
+   "kubernetes_version": "1.31",
+   "monthly_budget_usd": 150,
+   "account_id": "set via SLZ_DEV_ACCOUNT_ID",
+   "regions": [
+    {
+     "region": "us-east-1",
+     "units": [
+      "budget",
+      "cluster",
+      "cost-bot",
+      "karpenter"
+     ]
+    }
+   ],
+   "apply": {
+    "trigger": "merge to main",
+    "manual": false,
+    "reviewer": false
+   },
+   "source": "live/dev/env.hcl"
+  },
+  {
+   "name": "staging",
+   "summary": "Mirrors prod's Kubernetes version so upgrades are rehearsed here first. Applied by hand (workflow_dispatch).",
+   "vpc_cidr": "10.41.0.0/16",
+   "nat": "single",
+   "kubernetes_version": "1.31",
+   "monthly_budget_usd": 200,
+   "account_id": "set via SLZ_STAGING_ACCOUNT_ID",
+   "regions": [
+    {
+     "region": "us-east-1",
+     "units": [
+      "budget",
+      "cluster",
+      "cost-bot",
+      "karpenter"
+     ]
+    }
+   ],
+   "apply": {
+    "trigger": "Run workflow (workflow_dispatch)",
+    "manual": true,
+    "reviewer": false
+   },
+   "source": "live/staging/env.hcl"
+  },
+  {
+   "name": "prod",
+   "summary": "One NAT gateway per AZ, so losing an AZ does not cut egress. Applied by hand, behind required reviewers.",
+   "vpc_cidr": "10.42.0.0/16",
+   "nat": "per-az",
+   "kubernetes_version": "1.31",
+   "monthly_budget_usd": 400,
+   "account_id": "set via SLZ_PROD_ACCOUNT_ID",
+   "regions": [
+    {
+     "region": "us-east-1",
+     "units": [
+      "budget",
+      "cluster",
+      "cost-bot",
+      "karpenter"
+     ]
+    }
+   ],
+   "apply": {
+    "trigger": "Run workflow (workflow_dispatch)",
+    "manual": true,
+    "reviewer": true
+   },
+   "source": "live/prod/env.hcl"
+  }
+ ],
+ "units": [
+  {
+   "name": "budget",
+   "depends_on": []
+  },
+  {
+   "name": "cluster",
+   "depends_on": []
+  },
+  {
+   "name": "cost-bot",
+   "depends_on": []
+  },
+  {
+   "name": "karpenter",
+   "depends_on": [
+    "cluster"
+   ]
+  }
+ ],
+ "unit_waves": [
+  [
+   "budget",
+   "cluster",
+   "cost-bot"
+  ],
+  [
+   "karpenter"
+  ]
+ ],
+ "costs": {
+  "dates": [
+   "2026-10-17",
+   "2026-10-18",
+   "2026-10-19",
+   "2026-10-20",
+   "2026-10-21",
+   "2026-10-22",
+   "2026-10-23",
+   "2026-10-24",
+   "2026-10-25",
+   "2026-10-26",
+   "2026-10-27",
+   "2026-10-28",
+   "2026-10-29",
+   "2026-10-30",
+   "2026-10-31",
+   "2026-11-01",
+   "2026-11-02",
+   "2026-11-03",
+   "2026-11-04",
+   "2026-11-05",
+   "2026-11-06",
+   "2026-11-07",
+   "2026-11-08",
+   "2026-11-09",
+   "2026-11-10",
+   "2026-11-11",
+   "2026-11-12",
+   "2026-11-13",
+   "2026-11-14",
+   "2026-11-15",
+   "2026-11-16",
+   "2026-11-17",
+   "2026-11-18",
+   "2026-11-19",
+   "2026-11-20",
+   "2026-11-21",
+   "2026-11-22",
+   "2026-11-23",
+   "2026-11-24",
+   "2026-11-25",
+   "2026-11-26",
+   "2026-11-27",
+   "2026-11-28",
+   "2026-11-29",
+   "2026-11-30"
+  ],
+  "services": [
+   {
+    "name": "Amazon Elastic Compute Cloud - Compute",
+    "daily": [
+     5.3,
+     4.67,
+     6.8,
+     6.26,
+     6.13,
+     5.92,
+     5.56,
+     4.63,
+     5.83,
+     5.35,
+     6.39,
+     6.75,
+     5.83,
+     5.76,
+     5.23,
+     4.39,
+     5.59,
+     6.47,
+     6.29,
+     5.92,
+     6.16,
+     4.72,
+     4.23,
+     5.44,
+     6.34,
+     6.13,
+     5.8,
+     6.19,
+     5.46,
+     5.02,
+     19.8,
+     17.4,
+     7.1,
+     5.31,
+     6.16,
+     4.71,
+     5.47,
+     5.64,
+     6.05,
+     6.06,
+     6.6,
+     5.86,
+     4.89,
+     5.39,
+     6.3
+    ],
+    "total": 283.28
+   },
+   {
+    "name": "Amazon Elastic Container Service for Kubernetes",
+    "daily": [
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4,
+     2.4
+    ],
+    "total": 108.0
+   },
+   {
+    "name": "EC2 - Other",
+    "daily": [
+     1.73,
+     1.84,
+     1.68,
+     1.6,
+     1.7,
+     1.68,
+     1.79,
+     1.56,
+     1.74,
+     1.85,
+     1.83,
+     1.91,
+     1.84,
+     1.79,
+     1.74,
+     1.77,
+     1.61,
+     1.69,
+     1.68,
+     1.52,
+     1.57,
+     1.79,
+     1.68,
+     1.5,
+     1.72,
+     1.76,
+     1.79,
+     1.75,
+     1.69,
+     1.75,
+     1.77,
+     1.95,
+     1.57,
+     1.68,
+     1.54,
+     1.58,
+     1.76,
+     1.63,
+     1.79,
+     1.61,
+     1.79,
+     9.65,
+     2.3,
+     1.87,
+     1.65
+    ],
+    "total": 85.69
+   },
+   {
+    "name": "AmazonCloudWatch",
+    "daily": [
+     0.91,
+     0.83,
+     0.86,
+     0.97,
+     0.87,
+     0.85,
+     0.93,
+     1.05,
+     0.9,
+     1.0,
+     0.96,
+     0.92,
+     1.02,
+     0.98,
+     0.77,
+     0.92,
+     1.07,
+     1.0,
+     1.1,
+     0.97,
+     1.01,
+     0.89,
+     1.01,
+     1.04,
+     0.98,
+     0.89,
+     0.91,
+     0.89,
+     0.95,
+     0.72,
+     0.83,
+     0.97,
+     0.85,
+     0.83,
+     0.96,
+     0.97,
+     0.91,
+     1.07,
+     0.96,
+     0.94,
+     1.04,
+     1.01,
+     1.05,
+     0.93,
+     1.01
+    ],
+    "total": 42.52
+   },
+   {
+    "name": "Amazon Simple Storage Service",
+    "daily": [
+     0.39,
+     0.36,
+     0.39,
+     0.44,
+     0.46,
+     0.39,
+     0.39,
+     0.43,
+     0.43,
+     0.37,
+     0.4,
+     0.46,
+     0.39,
+     0.46,
+     0.41,
+     0.44,
+     0.4,
+     0.4,
+     0.4,
+     0.48,
+     0.41,
+     0.45,
+     0.36,
+     0.38,
+     0.42,
+     0.4,
+     0.44,
+     0.51,
+     0.43,
+     0.41,
+     0.4,
+     0.46,
+     0.41,
+     0.42,
+     0.42,
+     0.43,
+     0.4,
+     0.41,
+     0.37,
+     0.44,
+     0.4,
+     0.36,
+     0.29,
+     0.42,
+     0.47
+    ],
+    "total": 18.61
+   },
+   {
+    "name": "AWS Key Management Service",
+    "daily": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "total": 4.5
+   },
+   {
+    "name": "Amazon Simple Queue Service",
+    "daily": [
+     0.03,
+     0.03,
+     0.03,
+     0.03,
+     0.03,
+     0.03,
+     0.04,
+     0.02,
+     0.03,
+     0.03,
+     0.03,
+     0.03,
+     0.03,
+     0.02,
+     0.03,
+     0.03,
+     0.04,
+     0.03,
+     0.03,
+     0.03,
+     0.03,
+     0.04,
+     0.03,
+     0.03,
+     0.04,
+     0.01,
+     0.03,
+     0.04,
+     0.03,
+     0.02,
+     0.02,
+     0.04,
+     0.04,
+     0.03,
+     0.03,
+     0.03,
+     0.03,
+     0.04,
+     0.03,
+     0.03,
+     0.03,
+     0.04,
+     0.03,
+     0.03,
+     0.04
+    ],
+    "total": 1.41
+   }
+  ],
+  "lookback_days": 14,
+  "first_checked_date": "2026-10-31",
+  "z_threshold": 3.0,
+  "min_delta_usd": 5.0,
+  "runs": [
+   {
+    "date": "2026-11-16",
+    "anomalies": [
+     {
+      "service": "Amazon Elastic Compute Cloud - Compute",
+      "cost": 19.8,
+      "baseline_mean": 5.7,
+      "baseline_std": 0.64,
+      "delta": 14.1,
+      "z": 21.9,
+      "z_kind": "z",
+      "pct_increase": 247.4
+     }
+    ],
+    "explanation": {
+     "label": "Recorded explanation (demo)",
+     "text": "*~$423/month if this continues.* *Amazon Elastic Compute Cloud - Compute* is $19.80 yesterday vs $5.70/day normal (+$14.10, +247%).\nLikely cause: Karpenter could not get spot capacity and launched on-demand nodes, or a new workload scaled the node pool. Check: Cost Explorer -> EC2-Instances -> group by *Purchase option* for the day, and `kubectl get nodeclaims -o wide` for capacity type."
+    },
+    "fallback": {
+     "label": "If the Claude API fails",
+     "text": "*AWS cost anomalies* (1)\n- Amazon Elastic Compute Cloud - Compute: $19.80 yesterday vs $5.70/day normal (+247%)"
+    }
+   },
+   {
+    "date": "2026-11-27",
+    "anomalies": [
+     {
+      "service": "EC2 - Other",
+      "cost": 9.65,
+      "baseline_mean": 1.7,
+      "baseline_std": 0.11,
+      "delta": 7.95,
+      "z": 74.3,
+      "z_kind": "z",
+      "pct_increase": 467.6
+     }
+    ],
+    "explanation": {
+     "label": "Recorded explanation (demo)",
+     "text": "*~$239/month if this continues.* *EC2 - Other* is $9.65 yesterday vs $1.70/day normal (+$7.95, +468%).\nLikely cause: NAT gateway data processing, often pods pulling large images or calling S3 through NAT instead of a VPC endpoint. Check: Cost Explorer -> EC2-Other -> group by *Usage type* (look for `NatGateway-Bytes`), then VPC flow logs for the top talkers."
+    },
+    "fallback": {
+     "label": "If the Claude API fails",
+     "text": "*AWS cost anomalies* (1)\n- EC2 - Other: $9.65 yesterday vs $1.70/day normal (+468%)"
+    }
+   }
+  ],
+  "model": "claude-opus-5-5",
+  "source_file": "console/sample/costs.json",
+  "fallback_note": "explain() returns fallback_text() when the API call raises or the model refuses, so the alert still goes out with the raw numbers."
+ },
+ "supply_chain": {
+  "workflow": ".github/workflows/image.yaml",
+  "pipeline": [
+   {
+    "stage": "build",
+    "name": "Build (and push on main)",
+    "uses": "docker/build-push-action@v6",
+    "run": "",
+    "runs_on": "pull requests and main"
+   },
+   {
+    "stage": "scan",
+    "name": "Scan image for vulnerabilities",
+    "uses": "aquasecurity/trivy-action@0.28.0",
+    "run": "",
+    "runs_on": "pull requests and main"
+   },
+   {
+    "stage": "sbom",
+    "name": "SBOM",
+    "uses": "anchore/sbom-action@v0",
+    "run": "",
+    "runs_on": "main only"
+   },
+   {
+    "stage": "sign",
+    "name": "Sign image (keyless, identity = this workflow)",
+    "uses": "",
+    "run": "cosign sign --yes \"${IMAGE}@${{ steps.build.outputs.digest }}\"",
+    "runs_on": "main only"
+   },
+   {
+    "stage": "sbom-attest",
+    "name": "Attach SBOM as a signed attestation",
+    "uses": "",
+    "run": "cosign attest --yes --type spdxjson --predicate sbom.spdx.json \"${IMAGE}@${{ steps.build.outputs.digest }}\"",
+    "runs_on": "main only"
+   },
+   {
+    "stage": "provenance",
+    "name": "SLSA build provenance",
+    "uses": "actions/attest-build-provenance@v2",
+    "run": "",
+    "runs_on": "main only"
+   }
+  ],
+  "push_in_build_step": true,
+  "build_step": "Build (and push on main)",
+  "kyverno": {
+   "policy": "verify-signed-images",
+   "action": "Enforce",
+   "namespace_label": "supply-chain: enforced",
+   "images": "ghcr.io/GITHUB_OWNER/*",
+   "issuer": "https://token.actions.githubusercontent.com",
+   "subject": "https://github.com/GITHUB_OWNER/secure-landing-zone/.github/workflows/image.yaml@refs/heads/main",
+   "rekor": "https://rekor.sigstore.dev",
+   "attestation_type": "https://slsa.dev/provenance/v1",
+   "build_type": "https://actions.github.io/buildtypes/workflow/v1",
+   "mutate_digest": true,
+   "source": "k8s/policies/verify-images.yaml"
+  }
+ },
+ "guardrails": [
+  {
+   "title": "Kubernetes API never open to the internet",
+   "detail": "Terraform validation fails if api_allowed_cidrs contains 0.0.0.0/0.",
+   "source": "modules/cluster/variables.tf:26",
+   "evidence": "condition     = !contains(var.api_allowed_cidrs, \"0.0.0.0/0\")"
+  },
+  {
+   "title": "Plan role: pull requests only",
+   "detail": "The plan role (ReadOnlyAccess plus the state bucket) only trusts OIDC tokens from pull requests.",
+   "source": "modules/github-oidc/main.tf:21",
+   "evidence": "plan  = [\"repo:${var.github_repo}:pull_request\"]"
+  },
+  {
+   "title": "Apply role: GitHub environments only",
+   "detail": "The apply role trusts only jobs running in the dev, staging or prod GitHub environment.",
+   "source": "modules/github-oidc/main.tf:22",
+   "evidence": "apply = [for env in var.environments : \"repo:${var.github_repo}:environment:${env}\"]"
+  },
+  {
+   "title": "State bucket refuses plain HTTP",
+   "detail": "Bucket policy denies every S3 action when aws:SecureTransport is false.",
+   "source": "bootstrap/main.tf:60",
+   "evidence": "Condition = { Bool = { \"aws:SecureTransport\" = \"false\" } }"
+  },
+  {
+   "title": "State encrypted with KMS",
+   "detail": "Server-side encryption defaults to aws:kms with a bucket key.",
+   "source": "bootstrap/main.tf:37",
+   "evidence": "apply_server_side_encryption_by_default { sse_algorithm = \"aws:kms\" }"
+  },
+  {
+   "title": "State versioned",
+   "detail": "Every state write keeps the previous version, so a bad apply can be rolled back.",
+   "source": "bootstrap/main.tf:31",
+   "evidence": "versioning_configuration { status = \"Enabled\" }"
+  },
+  {
+   "title": "tflint on every pull request",
+   "detail": "Lints all modules in the static job.",
+   "source": ".github/workflows/terraform.yaml:55",
+   "evidence": "run: tflint --recursive --chdir modules"
+  },
+  {
+   "title": "checkov blocks the build",
+   "detail": "IaC scan of Terraform, Kubernetes, GitHub Actions and Dockerfile; soft_fail is off.",
+   "source": ".github/workflows/terraform.yaml:61",
+   "evidence": "soft_fail: false"
+  }
+ ]
+}

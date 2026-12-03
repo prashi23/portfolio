@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-mode="static">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>market-pulse screener</title>
+  <meta name="description" content="Natural-language stock screener over a simulated market-data stream.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="static/app.css">
+  <script src="static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#q">Skip to the question box</a>
+
+  <header class="masthead">
+    <div class="wrap masthead-row">
+      <div class="brand">
+        <h1 class="wordmark">market-pulse</h1>
+        <p class="tagline">Ask for a stock screen in plain English. Claude fills in a JSON spec; our compiler writes the SQL.</p>
+      </div>
+      <p id="mode" class="badge" hidden></p>
+    </div>
+  </header>
+
+  <section class="tape" aria-labelledby="tape-label">
+    <div class="wrap tape-row">
+      <h2 id="tape-label" class="tape-label"><span class="pulse" aria-hidden="true"></span><span id="tape-source">Latest prices</span></h2>
+      <ol id="tape" class="tape-list" tabindex="0" aria-label="Latest prices, scrolls sideways"></ol>
+      <p id="tape-status" class="tape-status" hidden></p>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <form id="ask" class="ask" autocomplete="off">
+      <label for="q" class="ask-label">Screening question</label>
+      <div class="ask-row">
+        <input id="q" name="q" type="text" minlength="3" maxlength="500" required
+               placeholder="e.g. healthcare stocks yielding more than 2%" spellcheck="false">
+        <button id="run" type="submit">Run screen</button>
+      </div>
+      <p id="ask-note" class="ask-note" hidden></p>
+      <div class="examples" id="examples" hidden>
+        <div class="example-group">
+          <p class="example-title" id="ex-screens">Try a screen</p>
+          <ul class="chips" aria-labelledby="ex-screens" id="chips-screens"></ul>
+        </div>
+        <div class="example-group">
+          <p class="example-title" id="ex-refusals">Try one it should refuse</p>
+          <ul class="chips" aria-labelledby="ex-refusals" id="chips-refusals"></ul>
+        </div>
+      </div>
+    </form>
+
+    <section class="trace" aria-labelledby="trace-title">
+      <div class="section-head">
+        <h2 id="trace-title">How this answer was made</h2>
+        <p id="trace-meta" class="section-meta"></p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <h3><span class="step-n">1</span>Your question</h3>
+          <div id="step-question" class="step-body">
+            <p class="placeholder">Nothing asked yet.</p>
+          </div>
+        </li>
+        <li class="step">
+          <h3><span class="step-n">2</span><span id="spec-title">JSON spec</span></h3>
+          <p class="step-note" id="spec-note">The model fills in this structure. It cannot write SQL.</p>
+          <div id="step-spec" class="step-body">
+            <p class="placeholder">The spec appears here.</p>
+          </div>
+        </li>
+        <li class="step">
+          <h3><span class="step-n">3</span>Parameterised SQL</h3>
+          <p class="step-note">Compiled by our code from allowlisted columns. Values are bound, never pasted in.</p>
+          <div id="step-sql" class="step-body">
+            <p class="placeholder">The SQL appears here.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="results" aria-labelledby="results-title">
+      <div class="section-head">
+        <h2 id="results-title">Results</h2>
+        <p id="results-meta" class="section-meta"></p>
+      </div>
+      <p id="announce" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+      <div id="results" class="results-body">
+        <p class="empty">Pick an example above or type a question.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>All companies are fictional and prices are simulated. This is a demo of a data pipeline, not investment advice.</p>
+  </footer>
+</body>
+</html>

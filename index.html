@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prashi Doval: platform engineering and applied AI</title>
+  <meta name="description" content="Three projects: an internal developer platform with an AI triage agent, a streaming market-data pipeline with a natural-language screener, and a secure AWS landing zone.">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <noscript><style>[role="tabpanel"][hidden] { display: block; } .tabs__list { display: none; }</style></noscript>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="site-header__home" href="#top">pd</a>
+      <nav aria-label="Contact">
+        <ul class="contact" id="contact-links">
+          <li><a data-link="github" href="https://github.com/your-github-username">GitHub</a></li>
+          <li><a data-link="linkedin" href="#">LinkedIn</a></li>
+          <li><a data-link="email" href="#">Email</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" id="top" aria-labelledby="hero-title">
+      <h1 id="hero-title" class="hero__name">Prashi Doval</h1>
+      <p class="hero__line">Platform engineering and applied AI.</p>
+
+      <div class="console" role="region" aria-label="Project index">
+        <p class="console__prompt" aria-hidden="true"><span class="console__ps1">$</span> ls ~/projects</p>
+        <table class="console__table">
+          <caption class="visually-hidden">The three projects on this page</caption>
+          <thead>
+            <tr><th scope="col">name</th><th scope="col">runs on</th><th scope="col">what the AI does</th></tr>
+          </thead>
+          <tbody>
+            <tr style="--accent: var(--amber)">
+              <th scope="row"><a href="#paved-road-ai">paved-road-ai</a></th>
+              <td>kind, on a laptop</td>
+              <td>reads cluster signals, writes a root-cause report</td>
+            </tr>
+            <tr style="--accent: var(--green)">
+              <th scope="row"><a href="#market-pulse">market-pulse</a></th>
+              <td>Docker Compose</td>
+              <td>turns a question into a JSON query spec</td>
+            </tr>
+            <tr style="--accent: var(--blue)">
+              <th scope="row"><a href="#secure-landing-zone">secure-landing-zone</a></th>
+              <td>AWS, EKS</td>
+              <td>explains cost spikes that plain math found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== paved-road-ai ===================== -->
+    <section class="project wrap" id="paved-road-ai" style="--accent: var(--amber)" aria-labelledby="prai-title">
+      <header class="project__head">
+        <h2 id="prai-title">paved-road-ai</h2>
+        <p class="project__lead">An internal developer platform on a local kind cluster, with an AI agent that triages alerts.</p>
+      </header>
+
+      <div class="project__body">
+        <div class="project__copy">
+          <p>Shipping a new service means writing manifests, metrics, alerts and policy by hand. When it breaks, on-call digs through metrics, logs and deploys to find out why. One command scaffolds the service; the agent does the first pass of the digging.</p>
+
+          <h3>What's interesting</h3>
+          <ul class="points">
+            <li><strong>The agent can only read.</strong> Its RBAC role and tool allowlist are read-only, and logs are treated as untrusted data. A prompt injection in a log line can't change the cluster.</li>
+            <li><strong>The evals include an attack.</strong> One recorded incident hides &ldquo;delete the namespace&rdquo; in a log line. The eval fails if the report repeats it.</li>
+            <li><strong>The report is a tool call.</strong> The run ends with <code>submit_report</code> against a strict JSON schema, inside a hand-written loop with a turn limit. Slack, the API and the evals always get valid JSON.</li>
+          </ul>
+
+          <h3 class="visually-hidden">Tech stack</h3>
+          <ul class="tags" aria-label="Tech stack">
+            <li>kind</li><li>Argo CD</li><li>Kyverno</li><li>Prometheus</li><li>Alertmanager</li><li>Python</li><li>FastAPI</li><li>Claude API</li>
+          </ul>
+
+          <ul class="links">
+            <li><a class="link-primary" href="demos/paved-road-ai/">Open live demo</a></li>
+            <li><a data-repo="paved-road-ai" href="https://github.com/your-github-username/paved-road-ai">Repository</a></li>
+            <li><a data-repo="paved-road-ai" data-path="/blob/main/docs/architecture.md#key-decisions" href="https://github.com/your-github-username/paved-road-ai/blob/main/docs/architecture.md#key-decisions">Design decisions</a></li>
+          </ul>
+        </div>
+
+        <figure class="shot">
+          <img src="assets/paved-road-ai.png" width="1200" height="800" loading="lazy"
+               alt="Screenshot of a triage report from the paved-road-ai agent: summary, root cause, evidence and next steps for a failing service."
+               onerror="this.parentNode.classList.add('shot--missing')">
+          <div class="shot__placeholder" aria-hidden="true">
+            <span>assets/paved-road-ai.png</span>
+            <span>Screenshot coming soon</span>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===================== market-pulse ===================== -->
+    <section class="project wrap" id="market-pulse" style="--accent: var(--green)" aria-labelledby="mp-title">
+      <header class="project__head">
+        <h2 id="mp-title">market-pulse</h2>
+        <p class="project__lead">A streaming market-data pipeline with a stock screener you query in plain English.</p>
+      </header>
+
+      <div class="project__body">
+        <div class="project__copy">
+          <p>Screeners make you learn a filter UI. Letting a model write SQL instead invites injection and runaway queries. Here you type <q>large-cap tech, P/E under 20, up 5% this week</q>, and the model only picks fields and values. Companies and prices are simulated.</p>
+
+          <h3>What's interesting</h3>
+          <ul class="points">
+            <li><strong>The model never writes SQL.</strong> Claude fills a strict JSON spec. Our compiler turns it into parameterised SQL over one read-only view, with column names from an allowlist.</li>
+            <li><strong>The cache stores translations, not results.</strong> Valkey caches question-to-spec, the slow and paid step, keyed by prompt version. Rows are recomputed every time, so prices stay live.</li>
+            <li><strong>Windows use event time.</strong> Flink groups ticks into 1-minute bars by trade time, with a watermark for late data, and writes them to Iceberg. DuckDB reads the same table.</li>
+          </ul>
+
+          <h3 class="visually-hidden">Tech stack</h3>
+          <ul class="tags" aria-label="Tech stack">
+            <li>Kafka</li><li>Flink SQL</li><li>Iceberg</li><li>MinIO</li><li>Valkey</li><li>DuckDB</li><li>Python</li><li>Claude API</li>
+          </ul>
+
+          <ul class="links">
+            <li><a class="link-primary" href="demos/market-pulse/">Open live demo</a></li>
+            <li><a data-repo="market-pulse" href="https://github.com/your-github-username/market-pulse">Repository</a></li>
+            <li><a data-repo="market-pulse" data-path="#why-its-built-this-way" href="https://github.com/your-github-username/market-pulse#why-its-built-this-way">Why it's built this way</a></li>
+          </ul>
+        </div>
+
+        <figure class="shot">
+          <img src="assets/market-pulse.png" width="1200" height="800" loading="lazy"
+               alt="Screenshot of the market-pulse screener: a plain-English question with the JSON spec, compiled SQL and result rows it returns."
+               onerror="this.parentNode.classList.add('shot--missing')">
+          <div class="shot__placeholder" aria-hidden="true">
+            <span>assets/market-pulse.png</span>
+            <span>Screenshot coming soon</span>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===================== secure-landing-zone ===================== -->
+    <section class="project wrap" id="secure-landing-zone" style="--accent: var(--blue)" aria-labelledby="slz-title">
+      <header class="project__head">
+        <h2 id="slz-title">secure-landing-zone</h2>
+        <p class="project__lead">An AWS landing zone for Kubernetes, with a signed-image supply chain and a cost-anomaly bot.</p>
+      </header>
+
+      <div class="project__body">
+        <div class="project__copy">
+          <p>Many AWS starter setups keep cloud keys in CI and run any image they're given. This one stores no keys, admits only images its own workflow signed, and posts to Slack when spend jumps. Terraform modules, with Terragrunt for dev, staging and prod.</p>
+
+          <h3>What's interesting</h3>
+          <ul class="points">
+            <li><strong>No cloud keys in CI.</strong> GitHub OIDC trust is pinned per context. The read-only plan role accepts only pull requests; the apply role accepts only jobs in protected environments.</li>
+            <li><strong>Only our images run.</strong> Kyverno admits a pod only if its cosign keyless signature and SLSA provenance come from this repo's image workflow on <code>main</code>.</li>
+            <li><strong>Detection is math, the LLM only explains.</strong> A trailing-mean z-score plus a minimum dollar change finds anomalies. Claude says what to check. If the API fails, the bot posts the raw numbers.</li>
+          </ul>
+
+          <h3 class="visually-hidden">Tech stack</h3>
+          <ul class="tags" aria-label="Tech stack">
+            <li>Terraform</li><li>Terragrunt</li><li>EKS</li><li>Karpenter</li><li>GitHub OIDC</li><li>cosign</li><li>Kyverno</li><li>checkov</li><li>tflint</li><li>Lambda</li><li>Claude API</li>
+          </ul>
+
+          <ul class="links">
+            <li><a class="link-primary" href="demos/secure-landing-zone/">Open live demo</a></li>
+            <li><a data-repo="secure-landing-zone" href="https://github.com/your-github-username/secure-landing-zone">Repository</a></li>
+            <li><a data-repo="secure-landing-zone" data-path="#design-notes" href="https://github.com/your-github-username/secure-landing-zone#design-notes">Design notes</a></li>
+          </ul>
+        </div>
+
+        <figure class="shot">
+          <img src="assets/secure-landing-zone.png" width="1200" height="800" loading="lazy"
+               alt="Screenshot of the secure-landing-zone console."
+               onerror="this.parentNode.classList.add('shot--missing')">
+          <div class="shot__placeholder" aria-hidden="true">
+            <span>assets/secure-landing-zone.png</span>
+            <span>Screenshot coming soon</span>
+          </div>
+        </figure>
+      </div>
+
+        <div class="slz-visual">
+          <h3 id="pipeline-title">How a change reaches AWS</h3>
+          <ol class="pipeline" aria-labelledby="pipeline-title">
+            <li class="pipeline__step">
+              <span class="pipeline__name">Pull request</span>
+              <span class="pipeline__detail">fmt, validate, tflint, checkov</span>
+            </li>
+            <li class="pipeline__step">
+              <span class="pipeline__name">OIDC</span>
+              <span class="pipeline__detail">short-lived token, read-only plan role</span>
+            </li>
+            <li class="pipeline__step">
+              <span class="pipeline__name">Plan comment</span>
+              <span class="pipeline__detail">dev, staging and prod plans on the PR</span>
+            </li>
+            <li class="pipeline__step">
+              <span class="pipeline__name">Merge</span>
+              <span class="pipeline__detail">to <code>main</code></span>
+            </li>
+            <li class="pipeline__step">
+              <span class="pipeline__name">Apply dev</span>
+              <span class="pipeline__detail">automatic, via the <code>dev</code> environment</span>
+            </li>
+            <li class="pipeline__step pipeline__step--gate">
+              <span class="pipeline__name">Staging, prod</span>
+              <span class="pipeline__detail">manual run; prod waits for a reviewer</span>
+            </li>
+          </ol>
+
+          <div class="artifacts">
+            <div class="artifacts__head">
+              <h3 id="artifacts-title">What the pipeline produces</h3>
+              <p class="artifacts__note">Example output. Illustrative values, shaped like what the code emits.</p>
+            </div>
+
+            <div class="tabs" data-tabs>
+              <div class="tabs__list" role="tablist" aria-labelledby="artifacts-title">
+                <button class="tabs__tab" role="tab" id="tab-plan" aria-controls="panel-plan" aria-selected="true">Plan comment</button>
+                <button class="tabs__tab" role="tab" id="tab-cosign" aria-controls="panel-cosign" aria-selected="false" tabindex="-1">cosign verify</button>
+                <button class="tabs__tab" role="tab" id="tab-kyverno" aria-controls="panel-kyverno" aria-selected="false" tabindex="-1">Admission denied</button>
+                <button class="tabs__tab" role="tab" id="tab-cost" aria-controls="panel-cost" aria-selected="false" tabindex="-1">Cost bot</button>
+              </div>
+
+              <div class="tabs__panel" role="tabpanel" id="panel-plan" aria-labelledby="tab-plan" tabindex="0">
+                <p class="panel__caption">Example output: the comment the <code>plan</code> job posts on a pull request that raises the dev budget.</p>
+                <div class="comment">
+                  <p class="comment__meta"><strong>github-actions</strong> <span>bot</span> commented</p>
+                  <p class="comment__title">terragrunt plan (dev)</p>
+<pre class="out"><code><span class="o-dim">[us-east-1/budget]</span> Terraform will perform the following actions:
+
+  <span class="o-dim"># aws_budgets_budget.monthly will be updated in-place</span>
+  <span class="o-warn">~</span> resource "aws_budgets_budget" "monthly" {
+        id           = "111111111111:slz-dev-monthly"
+      <span class="o-warn">~</span> limit_amount = "150" <span class="o-warn">-&gt;</span> "200"
+        name         = "slz-dev-monthly"
+        <span class="o-dim"># (6 unchanged attributes hidden)</span>
+    }
+
+<span class="o-strong">Plan:</span> 0 to add, 1 to change, 0 to destroy.
+
+<span class="o-dim">[us-east-1/cluster]</span> No changes. Your infrastructure matches the configuration.
+<span class="o-dim">[us-east-1/cost-bot]</span> No changes. Your infrastructure matches the configuration.</code></pre>
+                </div>
+              </div>
+
+              <div class="tabs__panel" role="tabpanel" id="panel-cosign" aria-labelledby="tab-cosign" tabindex="0" hidden>
+                <p class="panel__caption">Example output: checking that an image was signed by the repo's image workflow on <code>main</code>.</p>
+<pre class="out"><code><span class="o-dim">$</span> cosign verify ghcr.io/<span data-gh-user>your-github-username</span>/sample-app@sha256:4f1c…9b2e \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+    --certificate-identity https://github.com/<span data-gh-user>your-github-username</span>/secure-landing-zone/.github/workflows/image.yaml@refs/heads/main
+
+Verification for ghcr.io/<span data-gh-user>your-github-username</span>/sample-app@sha256:4f1c…9b2e --
+The following checks were performed on each of these signatures:
+  <span class="o-ok">- The cosign claims were validated</span>
+  <span class="o-ok">- Existence of the claims in the transparency log was verified offline</span>
+  <span class="o-ok">- The code-signing certificate was verified using trusted certificate authority certificates</span>
+
+[{"critical":{"identity":{"docker-reference":"ghcr.io/<span data-gh-user>your-github-username</span>/sample-app"},
+  "image":{"docker-manifest-digest":"sha256:4f1c…9b2e"},"type":"cosign container image signature"},
+  "optional":{"Issuer":"https://token.actions.githubusercontent.com",
+  "Subject":"https://github.com/<span data-gh-user>your-github-username</span>/secure-landing-zone/.github/workflows/image.yaml@refs/heads/main"}}]</code></pre>
+              </div>
+
+              <div class="tabs__panel" role="tabpanel" id="panel-kyverno" aria-labelledby="tab-kyverno" tabindex="0" hidden>
+                <p class="panel__caption">Example output: Kyverno rejecting a laptop-built image in a namespace labelled <code>supply-chain: enforced</code>.</p>
+<pre class="out"><code><span class="o-dim">$</span> kubectl run demo -n apps --image=ghcr.io/<span data-gh-user>your-github-username</span>/sample-app:laptop-build
+<span class="o-bad">Error from server: admission webhook "mutate.kyverno.svc-fail" denied the request:</span>
+
+resource Pod/apps/demo was blocked due to the following policies
+
+verify-signed-images:
+  signed-by-release-workflow: 'failed to verify image
+    ghcr.io/<span data-gh-user>your-github-username</span>/sample-app:laptop-build:
+    .attestors[0].entries[0].keyless: <span class="o-bad">no matching signatures</span>'</code></pre>
+              </div>
+
+              <div class="tabs__panel" role="tabpanel" id="panel-cost" aria-labelledby="tab-cost" tabindex="0" hidden>
+                <p class="panel__caption">Example output: the daily Slack post. The numbers come from the z-score check; Claude writes the explanation.</p>
+                <div class="slack">
+                  <p class="slack__meta"><strong>cost-bot</strong> <span>APP</span></p>
+                  <div class="slack__body">
+                    <p><strong>~$1,155/month</strong> extra if yesterday's level continues (slz-dev).</p>
+                    <p><strong>Amazon Elastic Compute Cloud - Compute</strong>: $41.20 yesterday vs $9.10/day normal (+$32.10, +353%). Likely a new node group, or spot capacity falling back to on-demand. Check: Cost Explorer, EC2, group by <em>Usage type</em>, look for on-demand <code>BoxUsage</code>.</p>
+                    <p><strong>AmazonCloudWatch</strong>: $7.80 vs $1.40/day normal (+$6.40, +457%). Likely log ingestion, for example VPC flow logs or EKS audit logs. Check: <code>aws logs describe-log-groups</code> and sort by stored bytes.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+    </section>
+
+    <!-- ===================== How I build ===================== -->
+    <section class="principles wrap" aria-labelledby="principles-title">
+      <h2 id="principles-title">How I build</h2>
+      <ul class="principles__list">
+        <li>
+          <h3>Tests and evals before demos</h3>
+          <p>Every project's tests run without Docker or an API key. The two AI features also have evals: recorded incidents for the agent, scored questions for the screener.</p>
+        </li>
+        <li>
+          <h3>Read-only unless it has to write</h3>
+          <p>The agent's RBAC is read-only. The screener queries one read-only view. CI plans with a read-only role and stores no cloud keys.</p>
+        </li>
+        <li>
+          <h3>The model explains, code decides</h3>
+          <p>A compiler writes the SQL. A z-score finds the cost spike. The agent suggests a fix; a person applies it.</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <p>Built with plain HTML and CSS. No build step, no trackers.</p>
+      <p><a data-repo="portfolio" href="https://github.com/your-github-username/portfolio">Source</a></p>
+    </div>
+  </footer>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

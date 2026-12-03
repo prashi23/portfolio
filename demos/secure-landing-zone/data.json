@@ -3,7 +3,7 @@
  "project": "secure-landing-zone",
  "tagline": "AWS landing zone for Kubernetes: keyless CI, signed images, cost-anomaly bot.",
  "data_source": "sample",
- "commit": "2841905",
+ "commit": "108e4b5",
  "environments": [
   {
    "name": "dev",
@@ -626,8 +626,10 @@
   "push_in_build_step": true,
   "build_step": "Build (and push on main)",
   "kyverno": {
+   "kind": "ImageValidatingPolicy",
    "policy": "verify-signed-images",
-   "action": "Enforce",
+   "action": "Deny",
+   "failure_policy": "Fail",
    "namespace_label": "supply-chain: enforced",
    "images": "ghcr.io/GITHUB_OWNER/*",
    "issuer": "https://token.actions.githubusercontent.com",

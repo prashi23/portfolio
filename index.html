@@ -270,14 +270,10 @@ The following checks were performed on each of these signatures:
               <div class="tabs__panel" role="tabpanel" id="panel-kyverno" aria-labelledby="tab-kyverno" tabindex="0" hidden>
                 <p class="panel__caption">Example output: Kyverno rejecting a laptop-built image in a namespace labelled <code>supply-chain: enforced</code>.</p>
 <pre class="out"><code><span class="o-dim">$</span> kubectl run demo -n apps --image=ghcr.io/<span data-gh-user>your-github-username</span>/sample-app:laptop-build
-<span class="o-bad">Error from server: admission webhook "mutate.kyverno.svc-fail" denied the request:</span>
-
-resource Pod/apps/demo was blocked due to the following policies
-
-verify-signed-images:
-  signed-by-release-workflow: 'failed to verify image
-    ghcr.io/<span data-gh-user>your-github-username</span>/sample-app:laptop-build:
-    .attestors[0].entries[0].keyless: <span class="o-bad">no matching signatures</span>'</code></pre>
+<span class="o-bad">Error from server: admission webhook denied the request:</span>
+ImageValidatingPolicy verify-signed-images rejected Pod apps/demo
+  image: ghcr.io/<span data-gh-user>your-github-username</span>/sample-app:laptop-build
+  <span class="o-bad">Image is not signed by this repo's image workflow on main.</span></code></pre>
               </div>
 
               <div class="tabs__panel" role="tabpanel" id="panel-cost" aria-labelledby="tab-cost" tabindex="0" hidden>

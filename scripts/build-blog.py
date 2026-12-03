@@ -289,6 +289,7 @@ SHELL = """<!DOCTYPE html>
           <li><a href="{root}#paved-road-ai">Projects</a></li>
           <li><a href="{root}blog/"{cur}>Writing</a></li>
           <li><a data-link="github" href="https://github.com/prashi23">GitHub</a></li>
+          <li><a data-link="linkedin" href="https://www.linkedin.com/in/prashi-doval">LinkedIn</a></li>
         </ul>
       </nav>
     </div>

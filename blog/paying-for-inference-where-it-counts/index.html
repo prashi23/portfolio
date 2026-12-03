@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paying for inference only where it counts · Prashi Doval</title>
+  <meta name="description" content="Cache the expensive step, size the effort to the task, and let cheap math decide when a model is needed at all.">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="site-header__home" href="../../">pd</a>
+      <nav aria-label="Site">
+        <ul class="contact">
+          <li><a href="../../#paved-road-ai">Projects</a></li>
+          <li><a href="../../blog/">Writing</a></li>
+          <li><a data-link="github" href="https://github.com/prashi23">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="post wrap" aria-labelledby="post-title">
+      <p class="post__back"><a href="../">&larr; All writing</a></p>
+      <header class="post__head">
+        <h1 id="post-title">Paying for inference only where it counts</h1>
+        <p class="post__dek">Cache the expensive step, size the effort to the task, and let cheap math decide when a model is needed at all.</p>
+        <p class="post__meta">December 2026 · 3 min read</p>
+        <ul class="post__tags" aria-label="Topics"><li>Inference cost</li><li>FinOps</li><li>Caching</li></ul>
+      </header>
+      <div class="post__body">
+<p>Most of the cost of an AI feature comes from calls that didn't need to happen, or didn't need that much model. Across my three projects I ended up using the same few habits to keep that down. None of them are clever; they're the kind of thing that's easy to skip in a prototype and expensive to skip in production.</p>
+
+<h2>1. Don't call the model when math can answer</h2>
+<p>The cost bot in <a data-repo="secure-landing-zone" href="https://github.com/prashi23/secure-landing-zone">secure-landing-zone</a> reads AWS Cost Explorer every day and posts to Slack when spend jumps. Finding the jump is plain statistics: a service is flagged when yesterday's cost is at least three standard deviations above its trailing 14-day mean, and the increase is at least $5.</p>
+<pre class="post__code"><code>def detect(series, z_threshold=3.0, min_delta_usd=5.0, min_history=7):
+    ...
+    if delta &lt; min_delta_usd:
+        continue   # a $0.02 -&gt; $0.30 jump is a huge z-score but not worth a page</code></pre>
+<p>Only when something is flagged does the model get called, to explain the numbers: likely causes for that AWS service and the first thing to check. On a quiet day the bot makes no model call at all. Detection stays cheap, deterministic and unit-tested; the model does the part it's good at, which is writing.</p>
+<p>If the model call fails, the bot posts the raw numbers instead. An alert without prose beats no alert.</p>
+
+<h2>2. Cache the translation, not the answer</h2>
+<p>The <a href="../the-model-never-writes-sql/">market-pulse screener</a> turns a question into a query spec. That's the slow, paid step, and the same question always produces the same spec. So the spec is cached in Valkey, keyed by a hash of the normalised question:</p>
+<pre class="post__code"><code>PROMPT_VERSION = &quot;v1&quot;  # bump when the system prompt changes
+
+def key(self, question):
+    digest = hashlib.sha256(normalise(question).encode()).hexdigest()[:32]
+    return f&quot;spec:{PROMPT_VERSION}:{digest}&quot;</code></pre>
+<p>Two details make this safe:</p>
+<ul class="post__list">
+<li><strong>Results are never cached.</strong> The spec is re-run against live data every time, so a cached screen still shows current prices.</li>
+<li><strong>The prompt version is in the key.</strong> Change the prompt and old translations stop being used, without flushing anything by hand.</li>
+</ul>
+<p>The cache is also treated as optional. If Valkey is down, requests still work; they just cost more.</p>
+
+<h2>3. Cache the prompt you send every time</h2>
+<p>Both the triage agent and the screener send a long, fixed system prompt on every call. Marking it for prompt caching means repeated calls read it from the provider's cache, which is billed at a fraction of the normal input price. The catch is that the prompt has to stay byte-for-byte identical, so anything that changes per request (the alert, the question) goes after it, in the user message.</p>
+
+<h2>4. Match the effort to the job</h2>
+<p>Not every call needs the model's deepest reasoning. I set it per feature:</p>
+<ul class="post__list">
+<li><strong>Triage agent: high.</strong> It's investigating an incident over several turns, and a wrong root cause costs more than the tokens.</li>
+<li><strong>Screener: low.</strong> Filling a ten-field form is not hard.</li>
+<li><strong>Cost bot: low.</strong> It's explaining numbers it was handed.</li>
+</ul>
+<p>The agent reads its setting from config (<code>TRIAGE_EFFORT</code>), so you can try a cheaper level and check it against the evals before keeping it.</p>
+
+<h2>5. Put a ceiling on every call</h2>
+<p>Limits are cost controls too. The agent stops after 12 turns. Tool output is capped at 20,000 characters, so one huge log can't fill the context. The screener's limit is capped at 100 rows. Each feature has a worst-case cost you can work out, which is what you want before it runs unattended.</p>
+
+<h2>The pattern underneath</h2>
+<p>All five come from the same rule I used everywhere in these projects: the model explains, code decides. Code finds the anomaly, writes the SQL, enforces the limits and decides when to call the model. The model gets the narrow job it's best at. That makes the system safer, and it makes the bill smaller and easier to predict.</p>
+      </div>
+      <footer class="post__next">
+        <p>Next: <a href="../read-only-ai-agent-for-on-call/">Read-only by design: an on-call AI agent that can&#x27;t be talked into damage</a></p>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <p>Built with plain HTML and CSS. No build step, no trackers.</p>
+      <p><a data-repo="portfolio" href="https://github.com/prashi23/portfolio">Source</a></p>
+    </div>
+  </footer>
+
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>

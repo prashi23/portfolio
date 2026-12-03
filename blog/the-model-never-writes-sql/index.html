@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The model never writes SQL: structured outputs as a safety boundary · Prashi Doval</title>
+  <meta name="description" content="A plain-English stock screener where the model fills a small JSON spec and my own compiler writes the query.">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="site-header__home" href="../../">pd</a>
+      <nav aria-label="Site">
+        <ul class="contact">
+          <li><a href="../../#paved-road-ai">Projects</a></li>
+          <li><a href="../../blog/">Writing</a></li>
+          <li><a data-link="github" href="https://github.com/prashi23">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="post wrap" aria-labelledby="post-title">
+      <p class="post__back"><a href="../">&larr; All writing</a></p>
+      <header class="post__head">
+        <h1 id="post-title">The model never writes SQL: structured outputs as a safety boundary</h1>
+        <p class="post__dek">A plain-English stock screener where the model fills a small JSON spec and my own compiler writes the query.</p>
+        <p class="post__meta">December 2026 · 3 min read</p>
+        <ul class="post__tags" aria-label="Topics"><li>Structured outputs</li><li>Text-to-SQL</li><li>LLM safety</li></ul>
+      </header>
+      <div class="post__body">
+<p>Text-to-SQL is one of the first things people build with a language model, and one of the riskiest. If the model writes the query, the model decides which tables it reads, how much data it scans and whether a clever question turns into something you didn't plan for.</p>
+<p>In <a data-repo="market-pulse" href="https://github.com/prashi23/market-pulse">market-pulse</a> you can type <q>large-cap tech, P/E under 20, up 5% this week</q> and get a table of matching companies. The model is involved, but it never sees a line of SQL.</p>
+
+<h2>Give the model a form, not a keyboard</h2>
+<p>The model's only output is a <code>QuerySpec</code>: a list of filters, an optional sort and a limit. Each filter names a field from a fixed list of ten (price, market cap, P/E, dividend yield, sector, 1/5/30-day change and so on), an operator and a value.</p>
+<pre class="post__code"><code>class Filter(BaseModel):
+    field: FieldName           # one of the ten known fields
+    op: Op                     # &gt;, &gt;=, &lt;, &lt;=, =, !=, in
+    number: float | None = None
+    text: list[str] | None = None
+
+class QuerySpec(BaseModel):
+    filters: list[Filter] = Field(default_factory=list, max_length=10)
+    sort: Sort | None = None
+    limit: int = Field(default=20, ge=1, le=100)
+    explanation: str = &quot;&quot;
+    unsupported_reason: str | None = None</code></pre>
+<p>The same structure is sent to the API as a JSON schema, so the model's answer is constrained to that shape when it's generated. Then Pydantic validates it again, with rules the schema can't express: numeric fields only get numeric operators, <code>sector</code> must be a real sector, <code>=</code> takes exactly one value.</p>
+<p>If a question can't be answered with these fields ("which CEO is the tallest?"), the model fills <code>unsupported_reason</code> instead of guessing.</p>
+
+<h2>The compiler is boring on purpose</h2>
+<p>Turning a validated spec into SQL is about thirty lines:</p>
+<pre class="post__code"><code>def compile_spec(spec):
+    where, params = [], []
+    for f in spec.filters:
+        col = f.field
+        assert col in FIELDS  # identifiers only ever come from FIELDS
+        if f.op == &quot;in&quot;:
+            where.append(f&quot;{col} IN ({&#x27;, &#x27;.join(&#x27;?&#x27; for _ in f.text)})&quot;)
+            params.extend(f.text)
+        elif FIELDS[col].kind == &quot;number&quot;:
+            where.append(f&quot;{col} {f.op} ?&quot;)
+            params.append(f.number)
+        ...
+    sql = f&quot;SELECT {COLUMNS} FROM screener&quot;</code></pre>
+<p>Column names come from my allowlist, never from the model. Values are always bound parameters. The query only ever reads one view, <code>screener</code>, and the limit is capped at 100. Injection and runaway queries aren't unlikely here; there's no way to express them.</p>
+
+<h2>What you gain besides safety</h2>
+<ul class="post__list">
+<li><strong>It's testable without a model.</strong> The spec and the compiler have plain unit tests. Most of the system's behaviour is covered with no API key at all.</li>
+<li><strong>It's explainable.</strong> The UI shows the spec next to the results, so you can see that "large-cap" became <code>market_cap_b &gt;= 10</code> and change it if you disagree.</li>
+<li><strong>It's cacheable.</strong> The same question always maps to the same spec, so the translation can be cached while the results stay live. More on that in <a href="../paying-for-inference-where-it-counts/">the post on inference cost</a>.</li>
+<li><strong>It's easy to evaluate.</strong> The eval set is a list of questions with the filters each one must produce, compared as sets so order doesn't matter.</li>
+</ul>
+
+<h2>The trade-off</h2>
+<p>You give up range. The screener can't join arbitrary tables or answer questions outside its ten fields. For a product, I think that's the right trade: add a field when users need one, and every new capability goes through code review instead of appearing because a model improvised.</p>
+<p>The same pattern works well past SQL: search filters, ticket routing, infrastructure requests. Have the model choose from options you defined, and let your code do the part that has consequences.</p>
+<p>Try it in the <a href="../../demos/market-pulse/">screener demo</a>. Companies and prices are simulated.</p>
+      </div>
+      <footer class="post__next">
+        <p>Next: <a href="../evals-for-ai-ops-tools/">Testing AI features like code: evals that include an attack</a></p>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <p>Built with plain HTML and CSS. No build step, no trackers.</p>
+      <p><a data-repo="portfolio" href="https://github.com/prashi23/portfolio">Source</a></p>
+    </div>
+  </footer>
+
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>

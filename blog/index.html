@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Writing · Prashi Doval</title>
+  <meta name="description" content="Engineering notes on AI agents, structured outputs, LLM evals and inference cost.">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="site-header__home" href="../">pd</a>
+      <nav aria-label="Site">
+        <ul class="contact">
+          <li><a href="../#paved-road-ai">Projects</a></li>
+          <li><a href="../blog/" aria-current="page">Writing</a></li>
+          <li><a data-link="github" href="https://github.com/prashi23">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="post wrap" aria-labelledby="blog-title">
+      <header class="post__head">
+        <h1 id="blog-title">Writing</h1>
+        <p class="post__dek">Notes from building the projects on this site: AI agents, structured outputs, evals and inference cost, with the real code.</p>
+      </header>
+      <ul class="post-list">
+        <li class="post-list__item">
+          <a class="post-list__link" href="read-only-ai-agent-for-on-call/">
+            <h2>Read-only by design: an on-call AI agent that can&#x27;t be talked into damage</h2>
+            <p>How I scoped the tools, the RBAC role and the loop of an alert-triage agent so a prompt injection in a log line has nothing to work with.</p>
+            <p class="post__meta">December 2026 · 4 min read · AI agents · LLM security · Kubernetes</p>
+          </a>
+        </li>
+        <li class="post-list__item">
+          <a class="post-list__link" href="the-model-never-writes-sql/">
+            <h2>The model never writes SQL: structured outputs as a safety boundary</h2>
+            <p>A plain-English stock screener where the model fills a small JSON spec and my own compiler writes the query.</p>
+            <p class="post__meta">December 2026 · 3 min read · Structured outputs · Text-to-SQL · LLM safety</p>
+          </a>
+        </li>
+        <li class="post-list__item">
+          <a class="post-list__link" href="evals-for-ai-ops-tools/">
+            <h2>Testing AI features like code: evals that include an attack</h2>
+            <p>Recorded incidents, scored questions and a prompt injection in the test set. How I check two AI features before I trust them.</p>
+            <p class="post__meta">December 2026 · 3 min read · LLM evals · AI reliability · Testing</p>
+          </a>
+        </li>
+        <li class="post-list__item">
+          <a class="post-list__link" href="paying-for-inference-where-it-counts/">
+            <h2>Paying for inference only where it counts</h2>
+            <p>Cache the expensive step, size the effort to the task, and let cheap math decide when a model is needed at all.</p>
+            <p class="post__meta">December 2026 · 3 min read · Inference cost · FinOps · Caching</p>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <p>Built with plain HTML and CSS. No build step, no trackers.</p>
+      <p><a data-repo="portfolio" href="https://github.com/prashi23/portfolio">Source</a></p>
+    </div>
+  </footer>
+
+  <script src="../assets/site.js" defer></script>
+</body>
+</html>

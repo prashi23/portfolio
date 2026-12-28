@@ -2,7 +2,7 @@
 const GITHUB_USER = "prashi23"; // used to build every repo link
 const LINKS = {
   linkedin: "https://www.linkedin.com/in/prashi-doval",
-  email: "",    // e.g. "you@example.com"
+  email: "prashidoval23@gmail.com",    // e.g. "you@example.com"
 };
 // ---------------------------------------------------------------------------
 
